@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<title>V-DRIVE</title>
+
+<!-- ÍCONE DO APLICATIVO -->
+<link rel="icon" type="image/png" sizes="192x192" href="https://img.icons8.com/fluent/192/car.png">
+<link rel="apple-touch-icon" href="https://img.icons8.com/fluent/192/car.png">
+
+<style>
+:root{--b:#0f172a;--s:#1e293b;--t:#f8fafc;--m:#94a3b8;--p:#3b82f6;--g:#10b981;--y:#f59e0b;--r:#ef4444;--br:#334155}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--b);color:var(--t);padding:58px 12px 80px;min-height:100vh}
+header{position:fixed;top:0;left:0;right:0;height:52px;background:var(--s);display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--br);z-index:10}
+.app-t{font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px}
+.card{background:var(--s);border-radius:12px;padding:14px;margin-bottom:12px;border:1px solid var(--br)}
+.card-t{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.g4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.stat{background:#0b1120;border:1px solid var(--br);border-radius:10px;padding:8px 6px;text-align:center}
+.stat small{display:block;font-size:10px;color:var(--m);font-weight:700;text-transform:uppercase;margin-bottom:2px}
+.stat strong{font-size:13px;color:#60a5fa}
+label{display:block;font-size:12px;color:var(--m);margin-bottom:3px;font-weight:600}
+input,select{width:100%;height:44px;background:#0b1120;border:1px solid var(--br);border-radius:8px;padding:0 10px;color:#fff;font-size:14px;outline:none}
+input:focus,select:focus{border-color:var(--p)}
+.btn{width:100%;height:46px;border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn-p{background:var(--p);color:#fff}.btn-g{background:var(--g);color:#fff}.btn-o{background:transparent;border:1px solid var(--br);color:var(--t)}
+.btn-sm{height:30px;padding:0 8px;font-size:11px;width:auto}
+.item{background:#0b1120;border:1px solid var(--br);border-radius:10px;padding:10px;margin-bottom:8px}
+.b-g{color:var(--g);border:1px solid var(--g);padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700}
+.b-y{color:var(--y);border:1px solid var(--y);padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700}
+.b-r{color:var(--r);border:1px solid var(--r);padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--s);border-top:1px solid var(--br);display:grid;grid-template-columns:repeat(4,1fr);z-index:10}
+.nbtn{background:none;border:none;color:var(--m);font-size:10px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.nbtn.act{color:var(--p)}
+.tab{display:none}.tab.act{display:block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:14px;z-index:30}
+.modal.open{display:flex}
+.mbox{background:var(--s);padding:14px;border-radius:12px;width:100%;max-width:380px;border:1px solid var(--br);max-height:90vh;overflow-y:auto}
+.empty{text-align:center;padding:18px;color:var(--m);font-size:13px}
+.chk-item{display:flex;align-items:center;gap:8px;background:#0b1120;padding:8px;border-radius:6px;margin-bottom:6px;font-size:13px}
+.chk-item input{width:18px;height:18px;margin:0}
+
+/* FILTRO DE DATAS */
+.filter-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;-webkit-overflow-scrolling:touch}
+.f-chip{background:#0b1120;border:1px solid var(--br);color:var(--m);padding:6px 12px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
+.f-chip.act{background:var(--p);color:#fff;border-color:var(--p)}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:18px;margin-top:10px}
+.timeline::before{content:'';position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--br)}
+.tl-item{position:relative;margin-bottom:14px}
+.tl-dot{position:absolute;left:-18px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--p);border:2px solid var(--b)}
+.tl-dot.maint{background:var(--y)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="app-t">🚗 V-DRIVE</div>
+  <button class="btn btn-o btn-sm" onclick="openM('m-backup')">💾 Backup</button>
+</header>
+
+<!-- ==========================================
+     ABA 1: ABASTECER
+=========================================== -->
+<section id="t-fuel" class="tab act">
+  <div class="g3">
+    <div class="stat"><small>Média Geral</small><strong id="s-avg">-- km/L</strong></div>
+    <div class="stat"><small>Gasto Mês</small><strong id="s-mth">R$ 0</strong></div>
+    <div class="stat"><small>Odômetro</small><strong id="s-odo">0 km</strong></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t"><span id="f-title">⛽ Novo Abastecimento</span><button class="btn btn-o btn-sm" id="f-cancel" style="display:none" onclick="resFuel()">✕</button></div>
+    <form onsubmit="saveFuel(event)">
+      <input type="hidden" id="f-id">
+      <div class="g2" style="margin-bottom:8px">
+        <div><label>Data</label><input type="date" id="f-date" required></div>
+        <div><label>Combustível</label><select id="f-type"><option>Gasolina Comum</option><option>Gasolina Aditivada</option><option>Etanol</option></select></div>
+      </div>
+      <div class="g2" style="margin-bottom:8px">
+        <div><label>Total Pago (R$)</label><input type="number" step="0.01" inputmode="decimal" id="f-tot" placeholder="150.00" oninput="prevL()" required></div>
+        <div><label>Preço/Litro (R$)</label><input type="number" step="0.001" inputmode="decimal" id="f-pri" placeholder="5.79" oninput="prevL()" required></div>
+      </div>
+      <div style="margin-bottom:8px">
+        <label>Quilometragem do Painel (Km)</label>
+        <input type="number" id="f-odo" placeholder="Ex: 54300" required>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;background:#0b1120;padding:8px 10px;border-radius:8px;margin-bottom:8px;font-size:13px">
+        <span>Litros calculados:</span><strong id="f-lit" style="color:var(--p)">0.00 L</strong>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;background:#0b1120;padding:8px 10px;border-radius:8px;margin-bottom:10px">
+        <span style="font-size:13px;font-weight:700">Tanque Cheio?</span>
+        <input type="checkbox" id="f-full" checked style="width:20px;height:20px">
+      </div>
+
+      <!-- CHAVE DE ACESSO NF-E / NFC-E -->
+      <div style="margin-bottom:12px;background:#0b1120;border:1px solid var(--br);padding:10px;border-radius:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <label style="margin:0">Chave da Nota / Cupom (44 dígitos)</label>
+          <span id="nfe-counter" style="font-size:10px;color:var(--m);font-weight:700">0/44</span>
+        </div>
+        
+        <div style="display:flex;gap:6px">
+          <input type="text" id="f-nfe" inputmode="numeric" placeholder="Cole os 44 números da nota" maxlength="54" oninput="validateNfeInput(this)" style="font-size:12px;letter-spacing:0.5px">
+          <button type="button" class="btn btn-o btn-sm" style="width:65px;height:44px" onclick="pasteNfe()">📋 Colar</button>
+        </div>
+        <div style="font-size:10px;color:var(--m);margin-top:4px">Copie a chave do SMS, WhatsApp, e-mail ou cupom do posto.</div>
+      </div>
+
+      <button type="submit" class="btn btn-p" id="f-btn">Salvar Abastecimento</button>
+    </form>
+  </div>
+
+  <div class="card-t">Histórico de Abastecimentos</div>
+  <div id="fuel-list"></div>
+</section>
+
+<!-- ==========================================
+     ABA 2: RELATÓRIOS DETALHADOS POR DATA
+=========================================== -->
+<section id="t-rep" class="tab">
+  <div class="card" style="padding:10px 12px">
+    <div style="font-size:12px;font-weight:700;color:var(--m);margin-bottom:6px">FILTRAR PERÍODO:</div>
+    <div class="filter-bar">
+      <div class="f-chip act" onclick="setFilter('all', this)">Tudo</div>
+      <div class="f-chip" onclick="setFilter('month', this)">Este Mês</div>
+      <div class="f-chip" onclick="setFilter('last_month', this)">Mês Passado</div>
+      <div class="f-chip" onclick="setFilter('30days', this)">Últimos 30 Dias</div>
+      <div class="f-chip" onclick="setFilter('custom', this)">Personalizado 📅</div>
+    </div>
+
+    <div id="custom-date-box" style="display:none;margin-top:6px;border-top:1px solid var(--br);padding-top:8px">
+      <div class="g2">
+        <div><label>De (Início)</label><input type="date" id="rep-start-date" onchange="applyCustomFilter()"></div>
+        <div><label>Até (Fim)</label><input type="date" id="rep-end-date" onchange="applyCustomFilter()"></div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:#60a5fa;margin-top:4px" id="filter-status-desc">Mostrando todo o histórico acumulado</div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">📈 Eficiência & Quilometragem</div>
+    <div class="g4">
+      <div class="stat"><small>Distância Percorrida</small><strong id="rep-tot-dist">0 km</strong></div>
+      <div class="stat"><small>Média Diária</small><strong id="rep-day-km">0 km/dia</strong></div>
+      <div class="stat"><small>Custo Total por Km</small><strong id="rep-cost-km">R$ 0,00</strong></div>
+      <div class="stat"><small>Custo por Dia</small><strong id="rep-cost-day">R$ 0,00</strong></div>
+    </div>
+    
+    <div style="background:#0b1120;border:1px solid var(--br);border-radius:8px;padding:8px 10px;font-size:11px;line-height:1.6">
+      <div style="display:flex;justify-content:space-between"><span>Gasto em Combustível:</span><strong id="rep-sub-fuel" style="color:var(--p)">R$ 0,00</strong></div>
+      <div style="display:flex;justify-content:space-between"><span>Gasto em Manutenção:</span><strong id="rep-sub-maint" style="color:var(--y)">R$ 0,00</strong></div>
+      <div style="display:flex;justify-content:space-between;border-top:1px dashed var(--br);margin-top:4px;padding-top:4px;font-size:12px">
+        <span>Gasto Total no Período:</span><strong id="rep-grand-total" style="color:var(--g)">R$ 0,00</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">⛽ Raio-X do Consumo (km/L)</div>
+    <div class="g3">
+      <div class="stat"><small>Média km/L</small><strong id="rep-kml-avg" style="color:var(--g)">-- km/L</strong></div>
+      <div class="stat"><small>Melhor Média</small><strong id="rep-kml-best" style="color:#60a5fa">-- km/L</strong></div>
+      <div class="stat"><small>Pior Média</small><strong id="rep-kml-worst" style="color:var(--y)">-- km/L</strong></div>
+    </div>
+    <div class="g2">
+      <div class="stat"><small>Litros Abastecidos</small><strong id="rep-tot-liters">0 L</strong></div>
+      <div class="stat"><small>Preço Médio / Litro</small><strong id="rep-avg-price">R$ 0,00</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">🛢️ Combustíveis Usados no Período</div>
+    <div id="rep-fuel-types-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">
+      <span>📊 Histórico por Mês</span>
+      <div style="font-size:10px;display:flex;gap:8px">
+        <span style="color:var(--p)">■ Combustível</span>
+        <span style="color:var(--y)">■ Oficina</span>
+      </div>
+    </div>
+    <div id="rep-chart-box" style="overflow-x:auto"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">🕒 Linha do Tempo no Período</div>
+    <div id="rep-timeline" class="timeline"></div>
+  </div>
+</section>
+
+<!-- ==========================================
+     ABA 3: CALCULADORAS
+=========================================== -->
+<section id="t-calc" class="tab">
+  <div class="card">
+    <div class="card-t">🛣️ Calculadora de Viagem</div>
+    <div class="g2" style="margin-bottom:8px">
+      <div><label>Distância (Km)</label><input type="number" id="tr-dist" placeholder="Ex: 280" oninput="calcTrip()"></div>
+      <div><label>Consumo (Km/L)</label><input type="number" step="0.1" id="tr-kml" placeholder="Ex: 11.5" oninput="calcTrip()"></div>
+    </div>
+    <div class="g2" style="margin-bottom:8px">
+      <div><label>Preço Combustível</label><input type="number" step="0.001" id="tr-price" placeholder="Ex: 5.79" oninput="calcTrip()"></div>
+      <div><label>Dividir (Pessoas)</label><input type="number" min="1" id="tr-people" value="1" oninput="calcTrip()"></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;background:#0b1120;padding:8px 10px;border-radius:8px;margin-bottom:10px">
+      <span style="font-size:13px;font-weight:700">Ida e Volta? (2x)</span>
+      <input type="checkbox" id="tr-round" onchange="calcTrip()" style="width:20px;height:20px">
+    </div>
+
+    <div id="tr-res" style="display:none;background:#0b1120;border:1px solid var(--p);padding:12px;border-radius:8px;text-align:center">
+      <div class="g3">
+        <div><small style="color:var(--m);display:block">LITROS</small><strong id="tr-lit" style="color:var(--p);font-size:14px">0 L</strong></div>
+        <div><small style="color:var(--m);display:block">TOTAL</small><strong id="tr-tot" style="color:var(--g);font-size:14px">R$ 0</strong></div>
+        <div><small style="color:var(--m);display:block">P/ PESSOA</small><strong id="tr-per" style="color:#fff;font-size:14px">R$ 0</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">🧮 Etanol x Gasolina</div>
+    <div class="g2" style="margin-bottom:10px">
+      <div><label style="text-align:center">Etanol (R$)</label><input type="number" step="0.001" id="fl-eth" placeholder="3.79" style="height:50px;font-size:18px;text-align:center" oninput="calcFlex()"></div>
+      <div><label style="text-align:center">Gasolina (R$)</label><input type="number" step="0.001" id="fl-gas" placeholder="5.69" style="height:50px;font-size:18px;text-align:center" oninput="calcFlex()"></div>
+    </div>
+    <div id="fl-res" style="display:none;text-align:center;padding:12px;border-radius:8px;margin-bottom:10px">
+      <div id="fl-ratio" style="font-size:12px;font-weight:700"></div>
+      <div id="fl-win" style="font-size:18px;font-weight:900;margin:4px 0"></div>
+      <small id="fl-tip" style="color:var(--m)"></small>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;margin-top:6px">
+      <label style="margin:0;font-size:11px">Limite (%):</label>
+      <input type="number" id="fl-th" value="70" style="width:70px;height:36px" onchange="saveTh()">
+      <button class="btn btn-o btn-sm" onclick="setTh(70)">70%</button>
+      <button class="btn btn-o btn-sm" onclick="setTh(73)">73%</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     ABA 4: MANUTENÇÃO
+=========================================== -->
+<section id="t-maint" class="tab">
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px">
+    <div><small style="color:var(--m);font-size:10px;font-weight:700">KM ATUAL</small><div id="m-odo" style="font-size:18px;font-weight:800;color:var(--p)">0 km</div></div>
+    <button class="btn btn-o btn-sm" onclick="setOdo()">✏️ Alterar Km</button>
+  </div>
+  
+  <div class="g2" style="margin-bottom:10px">
+    <button class="btn btn-p" onclick="togMaintForm(1, false)">➕ Item Único</button>
+    <button class="btn btn-g" onclick="togMaintForm(1, true)">📦 Pacote Revisão</button>
+  </div>
+  
+  <div class="card" id="m-form-card" style="display:none">
+    <div class="card-t"><span id="m-form-title">Configurar Manutenção</span><button class="btn btn-o btn-sm" onclick="togMaintForm(0)">✕</button></div>
+    <form onsubmit="saveMaint(event)">
+      
+      <div id="box-single">
+        <div style="margin-bottom:8px">
+          <label>Selecione a Peça / Serviço</label>
+          <select id="m-preset" onchange="chkCustom()">
+            <option>Troca de Óleo</option>
+            <option>Filtro de Óleo</option>
+            <option>Filtro de Ar</option>
+            <option>Filtro de Combustível</option>
+            <option>Pastilhas de Freio</option>
+            <option>Pneus</option>
+            <option>Correia Dentada</option>
+            <option>Alinhamento e Balanceamento</option>
+            <option value="custom">Outro (Digitar nome...)</option>
+          </select>
+        </div>
+        <div id="m-c-name-div" style="display:none;margin-bottom:8px">
+          <label>Nome Personalizado</label><input type="text" id="m-c-name" placeholder="Ex: Velas de Ignição">
+        </div>
+      </div>
+
+      <div id="box-multi" style="display:none;margin-bottom:10px">
+        <label>Marque todos os itens trocados:</label>
+        <label class="chk-item"><input type="checkbox" name="pkg" value="Troca de Óleo" checked> 🛢️ Troca de Óleo (10.000 km / 6m)</label>
+        <label class="chk-item"><input type="checkbox" name="pkg" value="Filtro de Óleo" checked> ⚙️ Filtro de Óleo (10.000 km / 6m)</label>
+        <label class="chk-item"><input type="checkbox" name="pkg" value="Filtro de Ar" checked> 💨 Filtro de Ar (10.000 km / 12m)</label>
+        <label class="chk-item"><input type="checkbox" name="pkg" value="Filtro de Combustível"> ⛽ Filtro de Combustível (10.000 km / 12m)</label>
+        <label class="chk-item"><input type="checkbox" name="pkg" value="Pastilhas de Freio"> 🛑 Pastilhas de Freio (20.000 km)</label>
+        <label class="chk-item"><input type="checkbox" name="pkg" value="Alinhamento e Balanceamento"> 🚗 Alinhamento/Balanceamento (10.000 km)</label>
+      </div>
+
+      <div class="g2" style="margin-bottom:8px">
+        <div><label>Data da troca</label><input type="date" id="m-date" required></div>
+        <div><label>Km em que foi feita</label><input type="number" id="m-km" required></div>
+      </div>
+
+      <div id="box-intervals">
+        <div class="g2" style="margin-bottom:8px">
+          <div><label>Trocar a cada (Km)</label><input type="number" id="m-ikm" placeholder="10000"></div>
+          <div><label>Ou a cada (Meses)</label><input type="number" id="m-imo" placeholder="6"></div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:10px">
+        <label>Valor Total R$ (Opcional)</label><input type="number" step="0.01" id="m-cost" placeholder="Ex: 250.00">
+      </div>
+      <button type="submit" class="btn btn-g">Salvar no Painel</button>
+    </form>
+  </div>
+
+  <div class="card-t">Status das Manutenções Ativas</div>
+  <div id="maint-list"></div>
+</section>
+
+<!-- MODAL VISUALIZAR CHAVE DA NOTA FISCAL (COM DETECÇÃO INTELIGENTE SEFAZ) -->
+<div class="modal" id="m-view-nfe">
+  <div class="mbox" style="text-align:center">
+    <div class="card-t"><span>🧾 Consulta da Nota Fiscal</span><button class="btn btn-o btn-sm" onclick="closeM('m-view-nfe')">✕</button></div>
+    
+    <div style="background:#0b1120;border:1px solid var(--br);padding:12px 10px;border-radius:8px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span id="nfe-modal-state" style="font-size:11px;font-weight:700;color:var(--g)">SEFAZ</span>
+        <span id="nfe-modal-model" style="font-size:10px;color:var(--m);font-weight:700">Modelo</span>
+      </div>
+      <div id="nfe-modal-display" style="font-family:monospace;font-size:12px;color:#60a5fa;letter-spacing:1px;word-break:break-all;line-height:1.5;font-weight:700"></div>
+    </div>
+
+    <div style="font-size:11px;color:var(--g);margin-bottom:12px" id="nfe-copied-msg">
+      ✓ Chave copiada automaticamente para sua área de transferência!
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <!-- Botão Direto para o Portal Correto -->
+      <a id="btn-open-sefaz" class="btn btn-p" target="_blank" rel="noopener noreferrer">
+        🌐 Abrir SEFAZ do seu Estado
+      </a>
+      <button class="btn btn-o" onclick="copyNfeKey()">📋 Copiar Chave Novamente</button>
+      <button class="btn btn-o" onclick="closeM('m-view-nfe')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAR TROCA -->
+<div class="modal" id="m-done">
+  <div class="mbox">
+    <div class="card-t"><span id="md-title">✅ Registrar Troca</span><button class="btn btn-o btn-sm" onclick="closeM('m-done')">✕</button></div>
+    <form onsubmit="saveDone(event)">
+      <input type="hidden" id="md-id">
+      <div style="margin-bottom:8px"><label>Data</label><input type="date" id="md-date" required></div>
+      <div style="margin-bottom:8px"><label>Km do Painel</label><input type="number" id="md-km" required></div>
+      <div style="margin-bottom:10px"><label>Valor R$ (Opcional)</label><input type="number" step="0.01" id="md-cost"></div>
+      <button type="submit" class="btn btn-g">Salvar e Zerar Contagem</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL BACKUP -->
+<div class="modal" id="m-backup">
+  <div class="mbox">
+    <div class="card-t"><span>💾 Backup JSON</span><button class="btn btn-o btn-sm" onclick="closeM('m-backup')">✕</button></div>
+    <button class="btn btn-p" style="margin-bottom:8px" onclick="expData()">⬇️ Exportar Backup</button>
+    <label class="btn btn-o" style="cursor:pointer">⬆️ Importar Backup<input type="file" accept=".json" onchange="impData(event)" style="display:none"></label>
+  </div>
+</div>
+
+<!-- BARRA DE NAVEGAÇÃO -->
+<nav>
+  <button class="nbtn act" onclick="swTab('fuel',this)">⛽<br>Abastecer</button>
+  <button class="nbtn" onclick="swTab('rep',this)">📊<br>Relatórios</button>
+  <button class="nbtn" onclick="swTab('calc',this)">🧮<br>Cálculos</button>
+  <button class="nbtn" onclick="swTab('maint',this)">🔧<br>Manutenção</button>
+</nav>
+
+<script>
+let D={th:70,odo:0,f:[],m:[],h:[]};
+const SKEY='meu_carro_data_v2';
+let isMultiMode=false;
+let currentViewingKey = '';
+let currentFilterMode = 'all';
+
+// MAPA DE CÓDIGOS IBGE DAS SEFAZ ESTADUAIS
+const UF_MAP = {
+  '11': 'RO', '12': 'AC', '13': 'AM', '14': 'RR', '15': 'PA', '16': 'AP', '17': 'TO',
+  '21': 'MA', '22': 'PI', '23': 'CE', '24': 'RN', '25': 'PB', '26': 'PE', '27': 'AL', '28': 'SE', '29': 'BA',
+  '31': 'MG', '32': 'ES', '33': 'RJ', '35': 'SP',
+  '41': 'PR', '42': 'SC', '43': 'RS',
+  '50': 'MS', '51': 'MT', '52': 'GO', '53': 'DF'
+};
+
+// PORTAIS OFICIAIS DE CONSULTA NFC-E (CUPOM DE POSTO) POR ESTADO
+const NFCE_URLS = {
+  'SP': 'https://www.nfce.fazenda.sp.gov.br/NFCeConsultaPublica/Paginas/ConsultaPublica.aspx',
+  'PR': 'https://www.fazenda.pr.gov.br/nfce/consulta',
+  'RS': 'https://www.sefaz.rs.gov.br/NFCE/NFCE-COM.aspx',
+  'SC': 'https://sat.sef.sc.gov.br/nfce/consulta',
+  'MG': 'https://portalsped.fazenda.mg.gov.br/portalnfce/sistema/consultaarg.xhtml',
+  'RJ': 'https://www4.fazenda.rj.gov.br/consultaNFCe/paginas/consultaChaveAcesso.faces',
+  'BA': 'https://nfe.sefaz.ba.gov.br/servicos/nfce/modulos/geral/NFCE_consulta_chave_acesso.aspx',
+  'GO': 'https://nfe.sefaz.go.gov.br/nfeweb/sites/nfce/danfeNFCe',
+  'DF': 'https://dec.fazenda.df.gov.br/ConsultarNFCe.aspx',
+  'ES': 'https://app.sefaz.es.gov.br/ConsultaNFCe',
+  'MS': 'https://www.dfe.ms.gov.br/nfce/consulta',
+  'MT': 'https://www.sefaz.mt.gov.br/nfce/consultanfce',
+  'PE': 'https://nfce.sefaz.pe.gov.br/nfce-web/consultarNFCe.do',
+  'CE': 'https://sistemas.sefaz.ce.gov.br/nfce-consulta/',
+  'PB': 'https://www.sefaz.pb.gov.br/ser/servicos-online/consulta-publica-nfc-e',
+  'RN': 'https://uvt2.set.rn.gov.br/#/consultar-nfce',
+  'AL': 'https://nfce.sefaz.al.gov.br/consultaNFCe.aspx',
+  'SE': 'https://www.sefaz.se.gov.br/nfce/consulta',
+  'PA': 'https://app.sefa.pa.gov.br/consulta-nfce/',
+  'AM': 'https://sistemas.sefaz.am.gov.br/nfceconsulta/',
+  'RO': 'https://www.sefin.ro.gov.br/consultanfce/',
+  'TO': 'https://www.sefaz.to.gov.br/nfce/consulta'
+};
+
+window.onload=()=>{
+  const s=localStorage.getItem(SKEY);
+  if(s)try{D=Object.assign(D,JSON.parse(s))}catch(e){}
+  document.getElementById('fl-th').value=D.th||70;
+  
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('rep-end-date').value = today;
+  const d30 = new Date(); d30.setDate(d30.getDate() - 30);
+  document.getElementById('rep-start-date').value = d30.toISOString().split('T')[0];
+
+  resFuel();render();
+};
+
+function save(){localStorage.setItem(SKEY,JSON.stringify(D));render()}
+function swTab(t,b){
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('act'));
+  document.querySelectorAll('.nbtn').forEach(e=>e.classList.remove('act'));
+  document.getElementById('t-'+t).classList.add('act');
+  b.classList.add('act');window.scrollTo(0,0);
+  if(t==='calc') prefillTrip();
+  if(t==='rep') renderAdvancedReports();
+}
+function openM(id){document.getElementById(id).classList.add('open')}
+function closeM(id){document.getElementById(id).classList.remove('open')}
+function fmtBR(d){if(!d)return'--';const p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function fmtR(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function curOdo(){return Math.max(D.f.reduce((m,x)=>Math.max(m,Number(x.odo)||0),0),Number(D.odo)||0)}
+function prevL(){
+  const t=parseFloat(document.getElementById('f-tot').value)||0;
+  const p=parseFloat(document.getElementById('f-pri').value)||0;
+  document.getElementById('f-lit').innerText=(p>0?(t/p):0).toFixed(2)+' L';
+}
+
+/* VALIDAÇÃO DA CHAVE */
+function validateNfeInput(input) {
+  let clean = input.value.replace(/\D/g, '').slice(0, 44);
+  input.value = clean;
+  const len = clean.length;
+  const counter = document.getElementById('nfe-counter');
+  counter.innerText = `${len}/44`;
+  if (len === 44) {
+    counter.style.color = 'var(--g)';
+    counter.innerText = '✓ 44/44 (Pronto)';
+  } else {
+    counter.style.color = 'var(--m)';
+  }
+}
+
+async function pasteNfe() {
+  try {
+    const text = await navigator.clipboard.readText();
+    const clean = text.replace(/\D/g, '').slice(0, 44);
+    if (clean) {
+      const input = document.getElementById('f-nfe');
+      input.value = clean;
+      validateNfeInput(input);
+    } else {
+      alert('Nenhum número encontrado na área de transferência.');
+    }
+  } catch (err) {
+    const manual = prompt('Cole os números da chave aqui:');
+    if (manual) {
+      const clean = manual.replace(/\D/g, '').slice(0, 44);
+      const input = document.getElementById('f-nfe');
+      input.value = clean;
+      validateNfeInput(input);
+    }
+  }
+}
+
+/* CONSULTA INTELIGENTE DA SEFAZ */
+function viewNfe(key) {
+  currentViewingKey = key.replace(/\D/g, '');
+  const clean = currentViewingKey;
+
+  // Formata chave em blocos de 4
+  const formatted = clean.replace(/(\d{4})/g, '$1 ').trim();
+  document.getElementById('nfe-modal-display').innerText = formatted;
+
+  // Identifica UF e Modelo
+  const ufCode = clean.slice(0, 2);
+  const uf = UF_MAP[ufCode] || 'BR';
+  const modelCode = clean.slice(20, 22);
+  const isNFCe = (modelCode === '65');
+  const modelLabel = isNFCe ? 'Cupom de Posto (NFC-e Mod. 65)' : 'Nota Grande (NF-e Mod. 55)';
+
+  document.getElementById('nfe-modal-state').innerText = `SEFAZ - ${uf}`;
+  document.getElementById('nfe-modal-model').innerText = modelLabel;
+
+  // Define a URL correta do Portal da SEFAZ
+  let targetUrl = '';
+  if (isNFCe) {
+    // É cupom de posto -> vai direto para o portal do estado
+    targetUrl = NFCE_URLS[uf] || 'https://dfe-portal.svrs.rs.gov.br/Nfce/Consulta';
+  } else {
+    // É NF-e modelo 55 -> portal nacional
+    targetUrl = 'https://www.nfe.fazenda.gov.br/portal/consultaResumida.aspx';
+  }
+
+  const btnOpen = document.getElementById('btn-open-sefaz');
+  btnOpen.href = targetUrl;
+  btnOpen.innerText = `🌐 Abrir Portal SEFAZ (${uf})`;
+
+  // Copia automaticamente para a memória
+  copyNfeKey(false);
+
+  openM('m-view-nfe');
+}
+
+function copyNfeKey(showAlert = true) {
+  if (!currentViewingKey) return;
+  navigator.clipboard.writeText(currentViewingKey).then(() => {
+    if (showAlert) alert('Chave copiada com sucesso! Basta colar no portal da SEFAZ.');
+  }).catch(() => {
+    if (showAlert) prompt('Copie a chave abaixo:', currentViewingKey);
+  });
+}
+
+function resFuel(){
+  document.getElementById('f-id').value='';
+  document.getElementById('f-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('f-tot').value='';
+  document.getElementById('f-pri').value='';
+  document.getElementById('f-odo').value='';
+  document.getElementById('f-lit').innerText='0.00 L';
+  document.getElementById('f-nfe').value='';
+  document.getElementById('nfe-counter').innerText='0/44';
+  document.getElementById('nfe-counter').style.color='var(--m)';
+  document.getElementById('f-title').innerText='⛽ Novo Abastecimento';
+  document.getElementById('f-btn').innerText='Salvar Abastecimento';
+  document.getElementById('f-cancel').style.display='none';
+}
+
+function saveFuel(e){
+  e.preventDefault();
+  const id=document.getElementById('f-id').value;
+  const tot=parseFloat(document.getElementById('f-tot').value);
+  const pri=parseFloat(document.getElementById('f-pri').value);
+  const odo=parseInt(document.getElementById('f-odo').value,10);
+  const nfeKey=document.getElementById('f-nfe').value.replace(/\D/g, '');
+  
+  const it={
+    id: id || Date.now().toString(),
+    date: document.getElementById('f-date').value,
+    type: document.getElementById('f-type').value,
+    tot,
+    pri,
+    lit: tot/pri,
+    odo,
+    full: document.getElementById('f-full').checked,
+    nfe: nfeKey || null
+  };
+
+  if(id){
+    const i=D.f.findIndex(x=>x.id===id);
+    if(i>-1) D.f[i]=it;
+  } else {
+    D.f.push(it);
+  }
+  save();
+  resFuel();
+}
+
+function render(){
+  const s=[...D.f].sort((a,b)=>a.odo-b.odo);
+  let lf=-1;
+  s.forEach((it,i)=>{
+    it.kml=null;it.ckm=null;
+    if(it.full){
+      if(lf!==-1){
+        const d=it.odo-s[lf].odo;
+        if(d>0){
+          let l=0,c=0;
+          for(let k=lf+1;k<=i;k++){l+=s[k].lit;c+=s[k].tot}
+          it.kml=d/l;it.ckm=c/d;
+        }
+      }
+      lf=i;
+    }
+  });
+  D.f=s.reverse();
+
+  const vk=D.f.filter(x=>x.kml>0);
+  const avgKml=vk.length?(vk.reduce((a,b)=>a+b.kml,0)/vk.length):0;
+  document.getElementById('s-avg').innerText=avgKml>0?avgKml.toFixed(1)+' km/L':'-- km/L';
+  const ym=new Date().toISOString().slice(0,7);
+  document.getElementById('s-mth').innerText=fmtR(D.f.filter(x=>x.date.startsWith(ym)).reduce((a,b)=>a+b.tot,0));
+  const codo=curOdo();
+  document.getElementById('s-odo').innerText=codo.toLocaleString('pt-BR')+' km';
+  document.getElementById('m-odo').innerText=codo.toLocaleString('pt-BR')+' km';
+
+  const fl=document.getElementById('fuel-list');
+  fl.innerHTML=D.f.length?'':'<div class="empty">Nenhum abastecimento gravado.</div>';
+  D.f.forEach(f=>{
+    const nfeBtn = f.nfe ? `<button class="btn btn-o btn-sm" style="color:#60a5fa;border-color:#60a5fa" onclick="viewNfe('${f.nfe}')">🧾 NF-e</button>` : '';
+    fl.innerHTML+=`<div class="item">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <strong>${fmtBR(f.date)} <small style="color:var(--m)">• ${f.odo.toLocaleString('pt-BR')} km</small></strong>
+        <span class="b-g" style="border:none;background:var(--s)">${f.type}</span>
+      </div>
+      <div class="g3" style="text-align:center;font-size:12px;margin-bottom:8px">
+        <div><small style="color:var(--m);display:block">TOTAL</small><strong>${fmtR(f.tot)}</strong><br><small>${f.lit.toFixed(1)}L</small></div>
+        <div><small style="color:var(--m);display:block">MÉDIA</small><strong style="color:var(--g)">${f.kml?f.kml.toFixed(1)+' km/L':(f.full?'Cheio':'Parcial')}</strong></div>
+        <div><small style="color:var(--m);display:block">CUSTO/KM</small><strong>${f.ckm?fmtR(f.ckm):'--'}</strong></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:6px">
+        ${nfeBtn}
+        <button class="btn btn-o btn-sm" onclick="editF('${f.id}')">✏️ Editar</button>
+        <button class="btn btn-o btn-sm" style="color:var(--r)" onclick="delF('${f.id}')">🗑️</button>
+      </div>
+    </div>`;
+  });
+
+  renderAdvancedReports();
+  renderMaintList(codo);
+}
+
+function setFilter(mode, el) {
+  currentFilterMode = mode;
+  document.querySelectorAll('.f-chip').forEach(c => c.classList.remove('act'));
+  if(el) el.classList.add('act');
+  document.getElementById('custom-date-box').style.display = (mode === 'custom') ? 'block' : 'none';
+  renderAdvancedReports();
+}
+
+function applyCustomFilter() {
+  if (currentFilterMode === 'custom') renderAdvancedReports();
+}
+
+function getFilterDateRange() {
+  const now = new Date();
+  let start = null;
+  let end = new Date().toISOString().split('T')[0];
+  let label = 'Todo o histórico';
+
+  if (currentFilterMode === 'month') {
+    start = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+    label = 'Mês atual (' + now.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) + ')';
+  } else if (currentFilterMode === 'last_month') {
+    start = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().split('T')[0];
+    end = new Date(now.getFullYear(), now.getMonth(), 0).toISOString().split('T')[0];
+    label = 'Mês anterior (' + new Date(now.getFullYear(), now.getMonth() - 1, 1).toLocaleDateString('pt-BR', { month: 'long' }) + ')';
+  } else if (currentFilterMode === '30days') {
+    const d30 = new Date();
+    d30.setDate(d30.getDate() - 30);
+    start = d30.toISOString().split('T')[0];
+    label = 'Últimos 30 dias (' + fmtBR(start) + ' até ' + fmtBR(end) + ')';
+  } else if (currentFilterMode === 'custom') {
+    start = document.getElementById('rep-start-date').value;
+    end = document.getElementById('rep-end-date').value;
+    label = 'Período: ' + fmtBR(start) + ' até ' + fmtBR(end);
+  }
+
+  return { start, end, label };
+}
+
+function renderAdvancedReports() {
+  const { start, end, label } = getFilterDateRange();
+  document.getElementById('filter-status-desc').innerText = 'Exibindo: ' + label;
+
+  const filteredFuel = D.f.filter(f => {
+    if (!f.date) return false;
+    if (start && f.date < start) return false;
+    if (end && f.date > end) return false;
+    return true;
+  });
+
+  const filteredMaint = D.h.filter(h => {
+    if (!h.date) return false;
+    if (start && h.date < start) return false;
+    if (end && h.date > end) return false;
+    return true;
+  });
+
+  const odos = filteredFuel.map(x => Number(x.odo)).filter(x => x > 0);
+  let totalDist = 0;
+  if (odos.length > 1) {
+    totalDist = Math.max(...odos) - Math.min(...odos);
+  } else if (odos.length === 1 && currentFilterMode === 'all') {
+    totalDist = odos[0];
+  }
+
+  let diffDays = 1;
+  const dates = [...filteredFuel.map(x => x.date), ...filteredMaint.map(x => x.date)].filter(Boolean).sort();
+  if (dates.length > 0) {
+    const dStart = start ? new Date(start) : new Date(dates[0]);
+    const dEnd = end ? new Date(end) : new Date(dates[dates.length - 1]);
+    diffDays = Math.max(1, Math.ceil(Math.abs(dEnd - dStart) / (1000 * 60 * 60 * 24)) + 1);
+  }
+
+  const fuelCost = filteredFuel.reduce((acc, x) => acc + (Number(x.tot) || 0), 0);
+  const maintCost = filteredMaint.reduce((acc, x) => acc + (Number(x.cost) || 0), 0);
+  const grandTotal = fuelCost + maintCost;
+
+  const kmPerDay = totalDist > 0 ? (totalDist / diffDays) : 0;
+  const costPerDay = grandTotal > 0 ? (grandTotal / diffDays) : 0;
+  const costPerKmTotal = totalDist > 0 ? (grandTotal / totalDist) : 0;
+  const costPerKmFuel = totalDist > 0 ? (fuelCost / totalDist) : 0;
+
+  document.getElementById('rep-tot-dist').innerText = totalDist > 0 ? totalDist.toLocaleString('pt-BR') + ' km' : '--';
+  document.getElementById('rep-day-km').innerText = kmPerDay > 0 ? kmPerDay.toFixed(1) + ' km/dia' : '--';
+  document.getElementById('rep-cost-km').innerText = costPerKmTotal > 0 ? fmtR(costPerKmTotal) + '/km' : '--';
+  document.getElementById('rep-cost-day').innerText = costPerDay > 0 ? fmtR(costPerDay) + '/dia' : '--';
+
+  document.getElementById('rep-sub-fuel').innerText = fmtR(fuelCost) + (totalDist > 0 ? ` (${fmtR(costPerKmFuel)}/km)` : '');
+  document.getElementById('rep-sub-maint').innerText = fmtR(maintCost);
+  document.getElementById('rep-grand-total').innerText = fmtR(grandTotal);
+
+  const validKmls = filteredFuel.map(x => x.kml).filter(x => x !== null && x > 0);
+  const totalLiters = filteredFuel.reduce((acc, x) => acc + (Number(x.lit) || 0), 0);
+  
+  if (validKmls.length > 0) {
+    document.getElementById('rep-kml-avg').innerText = (validKmls.reduce((a, b) => a + b, 0) / validKmls.length).toFixed(1) + ' km/L';
+    document.getElementById('rep-kml-best').innerText = Math.max(...validKmls).toFixed(1) + ' km/L';
+    document.getElementById('rep-kml-worst').innerText = Math.min(...validKmls).toFixed(1) + ' km/L';
+  } else {
+    document.getElementById('rep-kml-avg').innerText = '-- km/L';
+    document.getElementById('rep-kml-best').innerText = '-- km/L';
+    document.getElementById('rep-kml-worst').innerText = '-- km/L';
+  }
+
+  document.getElementById('rep-tot-liters').innerText = totalLiters.toFixed(1) + ' L';
+  document.getElementById('rep-avg-price').innerText = totalLiters > 0 ? fmtR(fuelCost / totalLiters) : 'R$ 0,00';
+
+  renderFuelTypeBreakdown(filteredFuel, fuelCost);
+  renderMonthlyChart();
+  renderFilteredTimeline(filteredFuel, filteredMaint);
+}
+
+function renderFuelTypeBreakdown(fuelList, totalFuelCost) {
+  const box = document.getElementById('rep-fuel-types-list');
+  if (fuelList.length === 0) {
+    box.innerHTML = '<div class="empty" style="padding:8px">Sem dados de abastecimento neste período.</div>';
+    return;
+  }
+
+  const types = {};
+  fuelList.forEach(f => {
+    const t = f.type || 'Outro';
+    if (!types[t]) types[t] = { tot: 0, lit: 0 };
+    types[t].tot += Number(f.tot || 0);
+    types[t].lit += Number(f.lit || 0);
+  });
+
+  let html = '';
+  for (const [name, data] of Object.entries(types)) {
+    const pct = totalFuelCost > 0 ? Math.round((data.tot / totalFuelCost) * 100) : 0;
+    html += `
+      <div style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:2px">
+          <span>${name}</span>
+          <span>${fmtR(data.tot)} (${pct}%)</span>
+        </div>
+        <div style="background:#0b1120;height:7px;border-radius:10px;overflow:hidden">
+          <div style="background:var(--p);width:${pct}%;height:100%"></div>
+        </div>
+        <div style="font-size:10px;color:var(--m);margin-top:2px">${data.lit.toFixed(1)} Litros • Média ${fmtR(data.tot / data.lit)}/L</div>
+      </div>
+    `;
+  }
+  box.innerHTML = html;
+}
+
+function renderFilteredTimeline(fuels, maints) {
+  const tl = document.getElementById('rep-timeline');
+  const events = [];
+
+  fuels.forEach(f => {
+    events.push({
+      date: f.date,
+      km: f.odo,
+      type: 'fuel',
+      nfe: f.nfe,
+      title: 'Abastecimento (' + f.type + ')',
+      sub: `${f.lit.toFixed(1)}L • ${fmtR(f.tot)}`
+    });
+  });
+
+  maints.forEach(h => {
+    events.push({
+      date: h.date,
+      km: h.km,
+      type: 'maint',
+      title: h.name,
+      sub: h.cost ? fmtR(h.cost) : 'Serviço Feito'
+    });
+  });
+
+  events.sort((a,b) => (b.date > a.date ? 1 : (b.date < a.date ? -1 : (b.km - a.km))));
+
+  if (events.length === 0) {
+    tl.innerHTML = '<div class="empty">Nenhum evento neste período selecionado.</div>';
+    return;
+  }
+
+  tl.innerHTML = events.slice(0, 20).map(e => `
+    <div class="tl-item">
+      <div class="tl-dot ${e.type}"></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-size:12px;font-weight:700">${e.title}</div>
+          <div style="font-size:11px;color:var(--m)">${fmtBR(e.date)} • ${Number(e.km).toLocaleString('pt-BR')} km • <strong style="color:#fff">${e.sub}</strong></div>
+        </div>
+        ${e.nfe ? `<button class="btn btn-o btn-sm" style="color:#60a5fa;border-color:#60a5fa;height:24px;padding:0 6px" onclick="viewNfe('${e.nfe}')">🧾 NF-e</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderMonthlyChart() {
+  const chartBox = document.getElementById('rep-chart-box');
+  const months = [];
+  const d = new Date();
+  
+  for (let i = 4; i >= 0; i--) {
+    const date = new Date(d.getFullYear(), d.getMonth() - i, 1);
+    const key = date.toISOString().slice(0, 7);
+    const label = date.toLocaleDateString('pt-BR', { month: 'short' }).replace('.','').toUpperCase();
+    months.push({ key, label, fuel: 0, maint: 0 });
+  }
+
+  D.f.forEach(f => {
+    if(!f.date) return;
+    const m = months.find(x => x.key === f.date.slice(0, 7));
+    if(m) m.fuel += Number(f.tot || 0);
+  });
+  D.h.forEach(h => {
+    if(!h.date) return;
+    const m = months.find(x => x.key === h.date.slice(0, 7));
+    if(m) m.maint += Number(h.cost || 0);
+  });
+
+  const maxVal = Math.max(...months.map(x => x.fuel + x.maint), 100);
+
+  let html = `<div style="display:flex;align-items:flex-end;justify-content:space-between;height:140px;padding-top:16px;gap:8px">`;
+  months.forEach(m => {
+    const total = m.fuel + m.maint;
+    const hFuel = Math.round((m.fuel / maxVal) * 90);
+    const hMaint = Math.round((m.maint / maxVal) * 90);
+
+    html += `
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end">
+        <div style="font-size:9px;color:var(--m);margin-bottom:4px;font-weight:700">${total > 0 ? 'R$' + Math.round(total) : ''}</div>
+        <div style="width:100%;max-width:28px;display:flex;flex-direction:column-reverse;border-radius:4px;overflow:hidden">
+          <div style="height:${hFuel}px;background:var(--p);width:100%"></div>
+          <div style="height:${hMaint}px;background:var(--y);width:100%"></div>
+        </div>
+        <div style="font-size:10px;font-weight:700;color:var(--m);margin-top:6px">${m.label}</div>
+      </div>
+    `;
+  });
+  html += `</div>`;
+  chartBox.innerHTML = html;
+}
+
+function prefillTrip() {
+  const vk=D.f.filter(x=>x.kml>0);
+  const avgKml=vk.length?(vk.reduce((a,b)=>a+b.kml,0)/vk.length):0;
+  if(avgKml>0 && !document.getElementById('tr-kml').value) {
+    document.getElementById('tr-kml').value = avgKml.toFixed(1);
+  }
+  if(D.f.length > 0 && !document.getElementById('tr-price').value) {
+    document.getElementById('tr-price').value = D.f[0].pri;
+  }
+  calcTrip();
+}
+
+function calcTrip() {
+  let dist = parseFloat(document.getElementById('tr-dist').value) || 0;
+  const kml = parseFloat(document.getElementById('tr-kml').value) || 0;
+  const price = parseFloat(document.getElementById('tr-price').value) || 0;
+  const people = parseInt(document.getElementById('tr-people').value, 10) || 1;
+  const isRound = document.getElementById('tr-round').checked;
+  const resBox = document.getElementById('tr-res');
+
+  if (isRound) dist = dist * 2;
+
+  if (dist <= 0 || kml <= 0 || price <= 0) {
+    resBox.style.display = 'none';
+    return;
+  }
+
+  const litersNeeded = dist / kml;
+  const totalCost = litersNeeded * price;
+  const costPerPerson = totalCost / Math.max(1, people);
+
+  resBox.style.display = 'block';
+  document.getElementById('tr-lit').innerText = litersNeeded.toFixed(1) + ' L';
+  document.getElementById('tr-tot').innerText = fmtR(totalCost);
+  document.getElementById('tr-per').innerText = fmtR(costPerPerson);
+}
+
+function editF(id){
+  const f=D.f.find(x=>x.id===id);if(!f)return;
+  document.getElementById('f-id').value=f.id;
+  document.getElementById('f-date').value=f.date;
+  document.getElementById('f-type').value=f.type;
+  document.getElementById('f-tot').value=f.tot;
+  document.getElementById('f-pri').value=f.pri;
+  document.getElementById('f-odo').value=f.odo;
+  document.getElementById('f-full').checked=f.full;
+  
+  const nfeInput = document.getElementById('f-nfe');
+  nfeInput.value = f.nfe || '';
+  validateNfeInput(nfeInput);
+
+  prevL();
+  document.getElementById('f-title').innerText='✏️ Editando';
+  document.getElementById('f-btn').innerText='Atualizar';
+  document.getElementById('f-cancel').style.display='inline-block';
+  swTab('fuel', document.querySelectorAll('.nbtn')[0]);
+  window.scrollTo(0,0);
+}
+function delF(id){if(confirm('Excluir abastecimento?')){D.f=D.f.filter(x=>x.id!==id);save()}}
+
+function calcFlex(){
+  const e=parseFloat(document.getElementById('fl-eth').value);
+  const g=parseFloat(document.getElementById('fl-gas').value);
+  const box=document.getElementById('fl-res');
+  if(!e||!g||g<=0){box.style.display='none';return}
+  const r=(e/g)*100;
+  box.style.display='block';
+  document.getElementById('fl-ratio').innerText=`Relação: ${r.toFixed(1)}% (Limite: ${D.th}%)`;
+  if(r<=D.th){
+    box.style.background='rgba(16,185,129,0.2)';
+    document.getElementById('fl-win').innerText='✅ COMPENSA ETANOL';
+    document.getElementById('fl-tip').innerText=`Compensa até ${fmtR(g*(D.th/100))}/L`;
+  }else{
+    box.style.background='rgba(245,158,11,0.2)';
+    document.getElementById('fl-win').innerText='⛽ COMPENSA GASOLINA';
+    document.getElementById('fl-tip').innerText=`Etanol deveria custar até ${fmtR(g*(D.th/100))}`;
+  }
+}
+function saveTh(){D.th=parseFloat(document.getElementById('fl-th').value)||70;save();calcFlex()}
+function setTh(v){document.getElementById('fl-th').value=v;saveTh()}
+
+function setOdo(){
+  const v=prompt('Quilometragem atual (Km):',curOdo());
+  if(v!==null&&!isNaN(parseInt(v,10))){D.odo=parseInt(v,10);save()}
+}
+
+function togMaintForm(s, isMulti=false){
+  isMultiMode = isMulti;
+  document.getElementById('m-form-card').style.display=s?'block':'none';
+  if(s){
+    document.getElementById('m-form-title').innerText = isMulti ? '📦 Pacote de Revisão' : '🔧 Item Único';
+    document.getElementById('box-single').style.display = isMulti ? 'none' : 'block';
+    document.getElementById('box-intervals').style.display = isMulti ? 'none' : 'block';
+    document.getElementById('box-multi').style.display = isMulti ? 'block' : 'none';
+    document.getElementById('m-date').value=new Date().toISOString().split('T')[0];
+    document.getElementById('m-km').value=curOdo()||'';
+    document.getElementById('m-ikm').value='';
+    document.getElementById('m-imo').value='';
+    document.getElementById('m-cost').value='';
+  }
+}
+
+function chkCustom(){
+  document.getElementById('m-c-name-div').style.display=document.getElementById('m-preset').value==='custom'?'block':'none';
+}
+
+function saveMaint(e){
+  e.preventDefault();
+  const date = document.getElementById('m-date').value;
+  const km = parseInt(document.getElementById('m-km').value,10)||0;
+  const cost = parseFloat(document.getElementById('m-cost').value)||0;
+
+  if (isMultiMode) {
+    const chks = document.querySelectorAll('input[name="pkg"]:checked');
+    if (!chks.length) { alert('Selecione pelo menos um item do pacote!'); return; }
+    
+    const defaults = {
+      'Troca de Óleo': { ikm: 10000, imo: 6 },
+      'Filtro de Óleo': { ikm: 10000, imo: 6 },
+      'Filtro de Ar': { ikm: 10000, imo: 12 },
+      'Filtro de Combustível': { ikm: 10000, imo: 12 },
+      'Pastilhas de Freio': { ikm: 20000, imo: 0 },
+      'Alinhamento e Balanceamento': { ikm: 10000, imo: 6 }
+    };
+
+    chks.forEach(chk => {
+      const name = chk.value;
+      const def = defaults[name] || { ikm: 10000, imo: 6 };
+      let existing = D.m.find(x => x.name === name);
+      if (existing) {
+        existing.date = date; existing.km = km;
+      } else {
+        D.m.push({ id: Date.now().toString() + Math.random(), name, date, km, ikm: def.ikm, imo: def.imo });
+      }
+      D.h.unshift({ name, date, km, cost: 0 });
+    });
+
+    if (cost > 0 && D.h.length > 0) D.h[0].cost = cost;
+    alert('Itens adicionados com sucesso!');
+  } else {
+    const pre=document.getElementById('m-preset').value;
+    const name=pre==='custom'?(document.getElementById('m-c-name').value.trim()||'Item'):pre;
+    const ikm=parseInt(document.getElementById('m-ikm').value,10)||0;
+    const imo=parseInt(document.getElementById('m-imo').value,10)||0;
+    
+    if(!ikm&&!imo){alert('Informe pelo menos um intervalo (Km ou Meses).');return}
+    
+    D.m.push({ id:Date.now().toString(), name, date, km, ikm, imo, cost });
+    D.h.unshift({ name, date, km, cost });
+  }
+
+  save();
+  togMaintForm(0);
+}
+
+function renderMaintList(codo) {
+  const ml=document.getElementById('maint-list');
+  ml.innerHTML=D.m.length?'':'<div class="empty">Nenhum alerta cadastrado. Cadastre acima!</div>';
+  D.m.forEach(m=>{
+    let st='g',txt='',dtxt='';
+    if(m.ikm>0){
+      const rem=(m.km+m.ikm)-codo;
+      if(rem<=0){st='r';txt=`Vencido há ${Math.abs(rem)} km`}
+      else if(rem<=1000){st=st==='r'?'r':'y';txt=`Faltam ${rem} km`}
+      else txt=`Faltam ${rem} km`;
+    }
+    if(m.imo>0&&m.date){
+      const p=m.date.split('-');
+      const nx=new Date(p[0],p[1]-1,p[2]);
+      nx.setMonth(nx.getMonth()+m.imo);
+      const diff=Math.ceil((nx-new Date())/86400000);
+      if(diff<=0){st='r';dtxt=`Venceu há ${Math.abs(diff)} dias`}
+      else if(diff<=15){st=st==='r'?'r':'y';dtxt=`Faltam ${diff} dias`}
+      else dtxt=`Faltam ${diff} dias`;
+    }
+    const badge=st==='r'?'<span class="b-r">🚨 Vencido</span>':(st==='y'?'<span class="b-y">⚠️ Próximo</span>':'<span class="b-g">✅ Em dia</span>');
+    ml.innerHTML+=`<div class="item">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <strong>${m.name}</strong>${badge}
+      </div>
+      <div style="font-size:12px;color:var(--m);margin-bottom:6px">Última: ${fmtBR(m.date)} aos ${m.km.toLocaleString('pt-BR')} km</div>
+      <div style="font-size:12px;background:#000;padding:6px;border-radius:6px;margin-bottom:8px">
+        ${txt?`<div>🛣️ <strong>Km:</strong> ${txt}</div>`:''}
+        ${dtxt?`<div>📅 <strong>Data:</strong> ${dtxt}</div>`:''}
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-g btn-sm" style="flex:1" onclick="openDone('${m.id}')">✅ Troca Feita</button>
+        <button class="btn btn-o btn-sm" style="color:var(--r)" onclick="delM('${m.id}')">🗑️</button>
+      </div>
+    </div>`;
+  });
+}
+
+function delM(id){if(confirm('Excluir item?')){D.m=D.m.filter(x=>x.id!==id);save()}}
+
+function openDone(id){
+  const m=D.m.find(x=>x.id===id);if(!m)return;
+  document.getElementById('md-id').value=m.id;
+  document.getElementById('md-title').innerText='✅ '+m.name;
+  document.getElementById('md-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('md-km').value=curOdo()||m.km;
+  openM('m-done');
+}
+function saveDone(e){
+  e.preventDefault();
+  const id=document.getElementById('md-id').value;
+  const m=D.m.find(x=>x.id===id);
+  if(m){
+    m.date=document.getElementById('md-date').value;
+    m.km=parseInt(document.getElementById('md-km').value,10)||0;
+    const c=parseFloat(document.getElementById('md-cost').value)||0;
+    D.h.unshift({name:m.name,date:m.date,km:m.km,cost:c});
+    save();
+  }
+  closeM('m-done');
+}
+
+function expData(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));
+  a.download='backup_v_drive.json';a.click();
+}
+function impData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=evt=>{try{D=JSON.parse(evt.target.result);save();closeM('m-backup');alert('Restaurado com sucesso!')}catch(err){alert('Arquivo inválido')}};
+  r.readAsText(f);
+}
+</script>
+</body>
+</html>
+```  
