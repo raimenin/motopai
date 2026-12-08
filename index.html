@@ -911,4 +911,49 @@ function renderMaintList(codo) {
       <div style="font-size:12px;color:var(--m);margin-bottom:6px">Última: ${fmtBR(m.date)} aos ${m.km.toLocaleString('pt-BR')} km</div>
       <div style="font-size:12px;background:#000;padding:6px;border-radius:6px;margin-bottom:8px">
         ${txt?`<div>🛣️ <strong>Km:</strong> ${txt}</div>`:''}
-        
+        ${dtxt?`<div>📅 <strong>Data:</strong> ${dtxt}</div>`:''}
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-g btn-sm" style="flex:1" onclick="openDone('${m.id}')">✅ Troca Feita</button>
+        <button class="btn btn-o btn-sm" style="color:var(--r)" onclick="delM('${m.id}')">🗑️</button>
+      </div>
+    </div>`;
+  });
+}
+function delM(id){if(confirm('Excluir item?')){D.m=D.m.filter(x=>x.id!==id);save()}}
+function openDone(id){
+  const m=D.m.find(x=>x.id===id);if(!m)return;
+  document.getElementById('md-id').value=m.id;
+  document.getElementById('md-title').innerText='✅ '+m.name;
+  document.getElementById('md-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('md-km').value=curOdo()||m.km;
+  openM('m-done');
+}
+function saveDone(e){
+  e.preventDefault();
+  const id=document.getElementById('md-id').value;
+  const m=D.m.find(x=>x.id===id);
+  if(m){
+    m.date=document.getElementById('md-date').value;
+    m.km=parseInt(document.getElementById('md-km').value,10)||0;
+    const c=parseFloat(document.getElementById('md-cost').value)||0;
+    D.h.unshift({name:m.name,date:m.date,km:m.km,cost:c});
+    save();
+  }
+  closeM('m-done');
+}
+function expData(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));
+  a.download='backup_tigger.json';a.click();
+}
+function impData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=evt=>{try{D=JSON.parse(evt.target.result);save();closeM('m-backup');alert('Restaurado com sucesso!')}catch(err){alert('Arquivo inválido')}};
+  r.readAsText(f);
+}
+</script>
+</body>
+</html>
+```
