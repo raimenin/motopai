@@ -5,10 +5,137 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tigger">
 <title>TIGGER</title>
-<!-- ÍCONE DO APLICATIVO MOTO -->
-<link rel="icon" type="image/png" sizes="192x192" href="https://img.icons8.com/liquid-glass/48/motorcycle.png">
-<link rel="apple-touch-icon" href="https://img.icons8.com/liquid-glass/48/motorcycle.png">
+
+<!-- ÍCONES EMBUTIDOS (NUNCA FICAM EM BRANCO) -->
+<link rel="icon" id="app-icon" type="image/png">
+<link rel="apple-touch-icon" id="apple-icon">
+<link rel="manifest" id="app-manifest">
+
+<script>
+// GERA O ÍCONE DA MOTO EM ALTA RESOLUÇÃO DINAMICAMENTE NO DISPOSITIVO
+(function(){
+  function generateIcon(size) {
+    const c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    const ctx = c.getContext('2d');
+    const s = size / 192;
+
+    // Fundo sólido escuro (evita ficar transparente/branco na tela inicial)
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(0, 0, size, size, 42 * s);
+    else ctx.rect(0, 0, size, size);
+    ctx.fill();
+
+    // Borda azul neon
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 5 * s;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.scale(s, s);
+
+    // Roda Traseira
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.arc(52, 116, 21, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#3b82f6';
+    ctx.beginPath();
+    ctx.arc(52, 116, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Roda Dianteira
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.arc(140, 116, 21, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#3b82f6';
+    ctx.beginPath();
+    ctx.arc(140, 116, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Quadro da moto
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(52, 116);
+    ctx.lineTo(84, 114);
+    ctx.lineTo(106, 86);
+    ctx.lineTo(72, 86);
+    ctx.closePath();
+    ctx.fillStyle = '#1e293b';
+    ctx.fill();
+    ctx.stroke();
+
+    // Bengalas e Guidão
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(140, 116);
+    ctx.lineTo(118, 60);
+    ctx.lineTo(102, 60);
+    ctx.stroke();
+
+    // Tanque (Laranja Tigger)
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.moveTo(70, 82);
+    ctx.quadraticCurveTo(92, 70, 114, 76);
+    ctx.lineTo(104, 92);
+    ctx.lineTo(70, 88);
+    ctx.closePath();
+    ctx.fill();
+
+    // Banco
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(52, 82);
+    ctx.quadraticCurveTo(64, 82, 74, 86);
+    ctx.stroke();
+
+    // Texto TIGGER
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '900 22px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('TIGGER', 96, 168);
+
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
+  const icon192 = generateIcon(192);
+  const icon512 = generateIcon(512);
+
+  document.getElementById('app-icon').href = icon192;
+  document.getElementById('apple-icon').href = icon192;
+
+  // Manifesto nativo do Chrome
+  const manifest = {
+    name: "Tigger - Gestão de Moto",
+    short_name: "Tigger",
+    start_url: window.location.href,
+    display: "standalone",
+    background_color: "#0f172a",
+    theme_color: "#0f172a",
+    icons: [
+      { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+      { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+    ]
+  };
+  document.getElementById('app-manifest').href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+})();
+</script>
+
 <style>
 :root{--b:#0f172a;--s:#1e293b;--t:#f8fafc;--m:#94a3b8;--p:#3b82f6;--g:#10b981;--y:#f59e0b;--r:#ef4444;--br:#334155}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -74,12 +201,12 @@ nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--s);borde
         <div><label>Combustível</label><select id="f-type"><option>Gasolina Comum</option><option>Gasolina Aditivada</option><option>Etanol</option></select></div>
       </div>
       <div class="g2" style="margin-bottom:8px">
-        <div><label>Total Pago (R$)</label><input type="number" step="0.01" inputmode="decimal" id="f-tot" placeholder="80.00" oninput="prevL()" required></div>
+        <div><label>Total Pago (R$)</label><input type="number" step="0.01" inputmode="decimal" id="f-tot" placeholder="60.00" oninput="prevL()" required></div>
         <div><label>Preço/Litro (R$)</label><input type="number" step="0.001" inputmode="decimal" id="f-pri" placeholder="5.79" oninput="prevL()" required></div>
       </div>
       <div style="margin-bottom:8px">
         <label>Quilometragem do Painel (Km)</label>
-        <input type="number" id="f-odo" placeholder="Ex: 54300" required>
+        <input type="number" id="f-odo" placeholder="Ex: 12500" required>
       </div>
       <div style="display:flex;justify-content:space-between;background:#0b1120;padding:8px 10px;border-radius:8px;margin-bottom:8px;font-size:13px">
         <span>Litros calculados:</span><strong id="f-lit" style="color:var(--p)">0.00 L</strong>
@@ -174,7 +301,7 @@ nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--s);borde
   <div class="card">
     <div class="card-t">🛣️ Calculadora de Viagem</div>
     <div class="g2" style="margin-bottom:8px">
-      <div><label>Distância (Km)</label><input type="number" id="tr-dist" placeholder="Ex: 280" oninput="calcTrip()"></div>
+      <div><label>Distância (Km)</label><input type="number" id="tr-dist" placeholder="Ex: 180" oninput="calcTrip()"></div>
       <div><label>Consumo (Km/L)</label><input type="number" step="0.1" id="tr-kml" placeholder="Ex: 35" oninput="calcTrip()"></div>
     </div>
     <div class="g2" style="margin-bottom:8px">
@@ -246,7 +373,7 @@ nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:var(--s);borde
         </div>
       </div>
       <div id="box-multi" style="display:none;margin-bottom:10px">
-        <label>Marque todos os itens trocados:</label>
+        <label>Marque os itens trocados:</label>
         <label class="chk-item"><input type="checkbox" name="pkg" value="Troca de Óleo"> 🛢️ Troca de Óleo (3.000 km / 6m)</label>
         <label class="chk-item"><input type="checkbox" name="pkg" value="Filtro de Óleo"> ⚙️ Filtro de Óleo (6.000 km)</label>
         <label class="chk-item"><input type="checkbox" name="pkg" value="Filtro de Ar"> 💨 Filtro de Ar (6.000 km / 12m)</label>
